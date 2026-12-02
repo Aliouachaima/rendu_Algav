@@ -120,7 +120,35 @@ def courbes_q14():
     ax.legend(frameon=False, fontsize=8, loc="lower left")
     enregistrer(fig, "q14_taux")
 
+def courbes_q15():
+    donnees = lire("q15_corpus.csv")
+    if donnees is None:
+        return
+    tailles = sorted({int(l["n"]) for lignes in donnees.values() for l in lignes})
+    valeurs_b = sorted({int(l["b"]) for lignes in donnees.values() for l in lignes})
+    nb_tailles = len(tailles)
+    fig, axes = plt.subplots(1, nb_tailles, figsize=(4.2 * nb_tailles, 4.0), sharey=True, squeeze=False)
+    for ax, n in zip(axes[0], tailles):
+        for fichier, lignes in donnees.items():
+            sous_lignes = sorted(
+                (l for l in lignes if int(l["n"]) == n),key=lambda l: int(l["b"]),
+                )
+            if not sous_lignes:
+                continue
+            xs = [int(l["b"]) for l in sous_lignes]
+            ys = [float(l["taux"]) for l in sous_lignes]
+            couleur, marqueur = STYLE.get(fichier, ("#555555", "o"))
+            ax.plot(xs,ys, color=couleur,marker=marqueur, markersize=4,linewidth=1.6,label=fichier,)
+        ax.set_title(f"Préfixe {nom_taille(n)}")
+        ax.set_xlabel("b (taille max dico = 2^b)")
+        ax.set_xticks(valeurs_b)
+        ax.set_yscale("log")
+        ax.grid(True, color="#e4e3df", linewidth=0.6)
+    axes[0][0].set_ylabel("taux de compression\n(taille compressée / taille du préfixe)")
+    axes[0][0].legend(frameon=False, fontsize=8)
+    enregistrer(fig, "q15_taux_b")
 
 if __name__ == "__main__":
     courbes_q13()
     courbes_q14()
+    courbes_q15()
