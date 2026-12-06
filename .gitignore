@@ -21,3 +21,4 @@ code/experiences/corpus/
 *.synctex.gz
 *.nav
 *.snm
+.venv/
