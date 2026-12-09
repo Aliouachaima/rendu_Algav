@@ -256,7 +256,7 @@ def courbes_q18():
         ax.plot(xs, ys, color=couleur, marker=marqueur, markersize=4, linewidth=1.6, label=fichier)
     ax.axhline(0.25, color="black", linestyle="--", linewidth=1.2, label="codage trivial : 2 bits par base")
     axe_des_tailles(ax)
-    ax.set_xlim(2 ** 16 * 0.8, 2 ** 24 * 1.25)
+    ax.set_xlim(2 ** 10 * 0.8, 2 ** 24 * 1.25)
     ax.set_ylabel("taux de compression")
     ax.set_title("ADN : LZMW contre le codage sur 2 bits (b = 24)")
     ax.legend(frameon=False, fontsize=8)
