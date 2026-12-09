@@ -1,14 +1,17 @@
-"""Question 19 : générateur de collections de copies modifiées.
+"""
+Question 19 : le générateur de collections de copies modifiées.
 
-Comme les textes pseudo-réels du corpus : à partir d'un texte de base, on produit
-c copies, et dans chaque copie on remplace au hasard une proportion p des caractères
-par un autre caractère de l'alphabet du texte de base.
-  - schéma 1 : chaque copie est obtenue en modifiant le texte de base ;
-  - schéma 2 : chaque copie est obtenue en modifiant la copie précédente.
-La première copie est le texte de base lui-même.
+On imite la fabrication des textes pseudo-réels du corpus. À partir d'un texte de base,
+on fabrique c copies mises bout à bout. Dans chaque copie, on remplace au hasard une
+proportion p des caractères par un autre caractère (pris dans l'alphabet du texte de base) :
+ce sont les mutations.
+  - schéma 1 : chaque copie est faite à partir du texte de base ;
+  - schéma 2 : chaque copie est faite à partir de la copie précédente
+               (les mutations s'accumulent d'une copie à l'autre).
+La première copie est le texte de base, sans mutation.
 
-Usage : python generateur.py <base> <c> <p> <schema> <sortie>
-        (p est une proportion : 0.001 = 0,1 %)
+On peut aussi l'utiliser seul dans le terminal :
+    python3 generateur.py <base> <c> <p> <schema> <sortie>     (p = 0.001 pour 0,1 %)
 """
 import random
 import sys

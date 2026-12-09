@@ -16,6 +16,7 @@ FICHIERS = [
     ("pseudo-real", "dna.001.1"),
     ("real", "Escherichia_Coli"),
     ("real", "einstein.en.txt"),
+    ("real", "influenza"),
 ]
 
 ICI = os.path.dirname(os.path.abspath(__file__))

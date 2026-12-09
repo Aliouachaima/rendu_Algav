@@ -17,6 +17,7 @@ STYLE = {
     "dblp.xml.0001.1": ("#eda100", "D"), "dblp.xml.0001.2": ("#e87ba4", "v"),
     "dna.001.1": ("#008300", "P"), "Escherichia_Coli": ("#6250d6", "X"),
     "einstein.en.txt": ("#e34948", "*"),
+    "influenza": ("#8a5a2b", "h"),
 }
 TAILLES = [2 ** e for e in range(10, 25, 2)]  
 
@@ -240,9 +241,106 @@ def courbes_q16():
     ax.legend(frameon=False, fontsize=8)
     enregistrer(fig, "q16_visites")
 
+def courbes_q18():
+    donnees = lire("q18_adn.csv")
+    if donnees is None:
+        return
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    for fichier, lignes in donnees.items():
+        xs = []
+        ys = []
+        for l in lignes:
+            xs.append(int(l["n"]))
+            ys.append(float(l["taux"]))
+        couleur, marqueur = STYLE.get(fichier, ("#555555", "o"))
+        ax.plot(xs, ys, color=couleur, marker=marqueur, markersize=4, linewidth=1.6, label=fichier)
+    ax.axhline(0.25, color="black", linestyle="--", linewidth=1.2, label="codage trivial : 2 bits par base")
+    axe_des_tailles(ax)
+    ax.set_xlim(2 ** 16 * 0.8, 2 ** 24 * 1.25)
+    ax.set_ylabel("taux de compression")
+    ax.set_title("ADN : LZMW contre le codage sur 2 bits (b = 24)")
+    ax.legend(frameon=False, fontsize=8)
+    enregistrer(fig, "q18_adn")
+
+# Question 19 : taux de compression des collections fabriquées par generateur.py
+def courbes_q19():
+    mutations = lire_lignes("q19_mutations.csv")
+    copies = lire_lignes("q19_copies.csv")
+    if mutations is None or copies is None:
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+
+    # À gauche : taux en fonction du taux de mutation p (c = 8 copies), schémas 1 et 2
+    ax = axes[0]
+    valeurs_p = []
+    for l in mutations:
+        if float(l["p"]) not in valeurs_p:
+            valeurs_p.append(float(l["p"]))
+    for schema, couleur, marqueur in (("1", "#eda100", "D"), ("2", "#e87ba4", "v")):
+        xs = []
+        ys = []
+        for l in mutations:
+            if l["schema"] == schema:
+                xs.append(valeurs_p.index(float(l["p"])))     # position 0, 1, 2, ... sur l'axe
+                ys.append(float(l["taux"]))
+        ax.plot(xs, ys, color=couleur, marker=marqueur, markersize=5, linewidth=1.6,
+                label=f"notre générateur, schéma {schema}")
+    # repères : les fichiers du corpus (p = 0,01 %), au même n (8 Mio), lus dans q14_taux.csv
+    n_corpus = int(mutations[0]["n"])
+    taux_14 = lire("q14_taux.csv")
+    if taux_14 is not None:
+        position = valeurs_p.index(0.0001)
+        for fichier, marqueur in (("dblp.xml.0001.1", "o"), ("dblp.xml.0001.2", "s")):
+            for l in taux_14.get(fichier, []):
+                if int(l["n"]) == n_corpus:
+                    ax.plot([position], [float(l["taux"])], linestyle="none", marker=marqueur,
+                            markersize=10, markerfacecolor="none", markeredgecolor="black",
+                            label=f"{fichier} du corpus")
+    ax.set_xticks(range(len(valeurs_p)))
+    ax.set_xticklabels([f"{p * 100:g} %" for p in valeurs_p])
+    ax.set_xlabel("taux de mutation p")
+    ax.set_yscale("log")
+    ax.set_ylabel("taux de compression (échelle logarithmique)")
+    ax.set_title(f"c = 8 copies de 1 Mio (n = {nom_taille(n_corpus)})")
+    ax.grid(True, color="#e4e3df", linewidth=0.6)
+    ax.legend(frameon=False, fontsize=8)
+
+    # À droite : taux en fonction du nombre de copies c (p = 0,1 %, schéma 1)
+    ax = axes[1]
+    xs = []
+    ys = []
+    for l in copies:
+        xs.append(int(l["c"]))
+        ys.append(float(l["taux"]))
+    ax.plot(xs, ys, color="#eda100", marker="D", markersize=5, linewidth=1.6, label="schéma 1, p = 0,1 %")
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(xs)
+    ax.set_xticklabels([str(c) for c in xs])
+    ax.set_xlabel("nombre de copies c (échelle logarithmique)")
+    ax.set_ylabel("taux de compression")
+    ax.set_title("Influence du nombre de copies")
+    ax.grid(True, color="#e4e3df", linewidth=0.6)
+    ax.legend(frameon=False, fontsize=8)
+    enregistrer(fig, "q19_repetitivite")
+
+
+# Question 19 : lit un CSV de resultats/ et renvoie la liste de ses lignes (ou None)
+def lire_lignes(nom_fichier):
+    chemin = os.path.join(DOSSIER_RESULTATS, nom_fichier)
+    if not os.path.isfile(chemin):
+        return None
+    lignes = []
+    with open(chemin) as f:
+        for ligne in csv.DictReader(f, delimiter=";"):
+            lignes.append(ligne)
+    return lignes
+
+
 if __name__ == "__main__":
     courbes_q13()
     courbes_q14()
     courbes_q15()
     courbes_q15_gel()
     courbes_q16()
+    courbes_q18()
+    courbes_q19()
