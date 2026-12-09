@@ -1,14 +1,30 @@
+"""
+Question 15 : effet de la taille maximale du dictionnaire (le paramètre b).
+
+Le dictionnaire peut avoir au plus 2^b entrées. Quand il est plein, il est "gelé" :
+on n'ajoute plus de nouvelles phrases, on utilise seulement celles qui existent déjà.
+
+Ce fichier prend les 5 fichiers réels et pseudo-réels du corpus (les mêmes que q14),
+avec des préfixes de 1, 3, 8 et 12 Mio, et b = 9, 10, 12, 14, 16, 18, 20, 22, 24.
+Pour chaque préfixe et chaque b :
+  - on compresse avec notre compresseur et on calcule le taux = taille compressée / n ;
+  - avec compresser_avec_mesures (mesures_lzmw.py), on relève la taille finale du
+    dictionnaire et la position du texte où il devient plein (-1 s'il n'est jamais plein).
+
+Résultat : le fichier resultats/q15_corpus.csv, avec une ligne par (préfixe, b) :
+  fichier ; n ; b ; taux ; taille_dico ; pos_gel
+"""
 import os
 import sys
 import tempfile
 
-ICI = os.path.dirname(os.path.abspath(__file__))     # le dossier de ce script : code/experiences/
-sys.path.insert(0, os.path.join(ICI, ".."))          # on ajoute code/ aux dossiers où Python cherche
+ICI = os.path.dirname(os.path.abspath(__file__))    
+sys.path.insert(0, os.path.join(ICI, ".."))      
 sys.path.insert(0, ICI)
 
-from lzmw import compresser             # noqa: E402
-from mesures_lzmw import compresser_avec_mesures     # noqa: E402
-from q14 import plus_grand_prefixe     # noqa: E402
+from lzmw import compresser             
+from mesures_lzmw import compresser_avec_mesures     
+from q14 import plus_grand_prefixe    
 
 DOSSIER_TEXTES = os.path.join(ICI, "textes")
 DOSSIER_RESULTATS = os.path.join(ICI, "resultats")
@@ -35,7 +51,7 @@ def taille_compressee(texte, b):
     return taille
 
 def main():
-    os.makedirs(DOSSIER_RESULTATS, exist_ok=True)            # crée resultats/ s'il n'existe pas
+    os.makedirs(DOSSIER_RESULTATS, exist_ok=True)           
     sortie = os.path.join(DOSSIER_RESULTATS, "q15_corpus.csv")
     with open(sortie, "w") as csv:
         csv.write("fichier;n;b;taux;taille_dico;pos_gel\n")

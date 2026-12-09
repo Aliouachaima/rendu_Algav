@@ -1,11 +1,27 @@
+"""
+Question 14 : taux de compression selon la taille du texte.
 
+Ce fichier prend les 5 fichiers réels et pseudo-réels du corpus :
+dblp.xml.0001.1 et dblp.xml.0001.2 (XML), dna.001.1 (ADN),
+Escherichia_Coli (ADN réel) et einstein.en.txt (texte anglais).
+
+Pour chaque fichier, on prend des préfixes de taille n allant de 64 Kio à 16 Mio
+(64 Kio, 96 Kio, 128 Kio, 192 Kio, ... : on ajoute des tailles intermédiaires
+pour avoir plus de points autour de 1 Mio, là où finit la première copie
+des textes pseudo-réels).
+Pour chaque préfixe, on le compresse avec notre compresseur (b = 24) et on calcule
+le taux = taille compressée / n (plus le taux est petit, mieux on compresse).
+
+Résultat : le fichier resultats/q14_taux.csv, avec une ligne par préfixe :
+  fichier ; n ; taille_compressee ; taux
+"""
 import os
 import sys
 import tempfile
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(ICI, ".."))      # pour trouver lzmw.py, dans code/
-from lzmw import compresser                        # noqa: E402
+sys.path.insert(0, os.path.join(ICI, "..")) 
+from lzmw import compresser                     
 
 DOSSIER_TEXTES = os.path.join(ICI, "textes")
 DOSSIER_RESULTATS = os.path.join(ICI, "resultats")
@@ -18,9 +34,7 @@ KIO = 1024
 # là où se termine la première copie des textes pseudo-réels.
 TAILLES = sorted([2 ** e for e in range(16, 25)] + [3 * 2 ** e for e in range(15, 23)])
 
-
 def plus_grand_prefixe(nom):
-    """Renvoie le chemin du plus grand préfixe de `nom` présent dans textes/ (ou None)."""
     meilleur = None
     for nom_prefixe in os.listdir(DOSSIER_TEXTES):
         if nom_prefixe.rsplit("_", 1)[0] == nom:
@@ -29,9 +43,8 @@ def plus_grand_prefixe(nom):
                 meilleur = chemin
     return meilleur
 
-
 def taille_compressee(texte):
-    """Compresse `texte` avec notre compresseur (b = 24) et renvoie la taille du résultat."""
+   #Compresse `texte` avec notre compresseur (b = 24) et renvoie la taille du résultat
     dossier_tmp = tempfile.mkdtemp()
     entree = os.path.join(dossier_tmp, "prefixe.txt")
     sortie = os.path.join(dossier_tmp, "prefixe.lzmw")
@@ -66,7 +79,6 @@ def main():
                 csv.flush()
                 print(f"{nom:18s} n = {n // KIO:>6d} Kio   taille compressée = {t:>9d}   taux = {taux:.4f}")
     print("Résultats écrits dans", sortie)
-
 
 if __name__ == "__main__":
     main()

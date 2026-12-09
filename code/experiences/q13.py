@@ -1,4 +1,23 @@
+"""
+Question 13 : nombre de phrases sur les fichiers artificiels.
 
+Ce fichier prend les 3 fichiers artificiels du corpus : fib41 (Fibonacci),
+tm29 (Thue-Morse) et rs.13 (Rudin-Shapiro). Des textes très répétitifs,
+écrits avec seulement 2 lettres.
+
+Pour chaque fichier, on prend des préfixes de taille n = 1 Kio, 2 Kio, 4 Kio, ...
+en doublant n jusqu'à 16 Mio. Pour chaque préfixe, on fait la compression avec
+compresser_avec_mesures (fichier mesures_lzmw.py : c'est la même compression que
+lzmw.py, mais elle n'écrit pas de fichier et elle compte des choses). On relève :
+  - k : le nombre de phrases (= nombre de codes écrits) ;
+  - noeuds : le nombre de noeuds du trie à la fin.
+
+On compare k à log_phi(n) (la borne de la question 4) et noeuds à n + 257
+(la borne de la question 3).
+
+Résultat : le fichier resultats/q13_artificiels.csv, avec une ligne par préfixe :
+  fichier ; n ; k ; noeuds ; log_phi_n
+"""
 
 import math
 import os
@@ -11,9 +30,8 @@ DOSSIER_RESULTATS = os.path.join(ICI, "resultats")
 FICHIERS = ["fib41", "tm29", "rs.13"]
 PHI = (1 + math.sqrt(5)) / 2                       # le nombre d'or
 
-
 def plus_grand_prefixe(nom):
-    """Renvoie le chemin du plus grand préfixe de `nom` présent dans textes/ (ou None)."""
+
     meilleur = None
     for nom_prefixe in os.listdir(DOSSIER_TEXTES):
         if nom_prefixe.rsplit("_", 1)[0] == nom:
@@ -21,7 +39,6 @@ def plus_grand_prefixe(nom):
             if meilleur is None or os.path.getsize(chemin) > os.path.getsize(meilleur):
                 meilleur = chemin
     return meilleur
-
 
 def main():
     os.makedirs(DOSSIER_RESULTATS, exist_ok=True)

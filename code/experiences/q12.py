@@ -1,9 +1,24 @@
+"""
+Question 12 : vérifier le corpus.
+
+Ce fichier prend chaque préfixe du dossier textes/. Ces préfixes sont fabriqués
+par preparer_corpus.py : il télécharge 8 fichiers du corpus Pizza&Chili et garde
+leurs débuts de 1, 2, 4, 8 et 16 Mio (par exemple fib41_4M = les 4 premiers Mio de fib41).
+
+Pour chaque préfixe :
+  - il mesure sa taille n et son nombre d'octets distincts (la taille de l'alphabet) ;
+  - il le compresse puis le décompresse, et vérifie qu'on retrouve exactement le fichier.
+
+Résultat : le fichier resultats/q12_corpus.csv, avec une ligne par préfixe :
+  fichier ; n ; octets_distincts ; aller_retour_ok
+"""
+
 import os
 import sys
 import tempfile
-ICI = os.path.dirname(os.path.abspath(__file__))     # le dossier de ce script : code/experiences/
-sys.path.insert(0, os.path.join(ICI, ".."))          # on ajoute code/ aux dossiers où Python cherche
-from lzmw import compresser, decompresser             # noqa: E402
+ICI = os.path.dirname(os.path.abspath(__file__))     
+sys.path.insert(0, os.path.join(ICI, ".."))          
+from lzmw import compresser, decompresser             
 
 DOSSIER_TEXTES = os.path.join(ICI, "textes")          # les préfixes (fabriqués par preparer_corpus.py)
 DOSSIER_RESULTATS = os.path.join(ICI, "resultats")    # le fichier CSV des résultats

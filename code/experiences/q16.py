@@ -1,15 +1,18 @@
-"""Question 16 : performances.
+"""
+Question 16 : performances (temps, mémoire, noeuds visités).
 
-Usage (depuis le dossier code/experiences/, après preparer_corpus.py) :
-    python q16.py
-
-Pour chaque préfixe du dossier textes/ (1, 2, 4, 8, 16 Mio), le script mesure :
+Ce fichier prend tous les préfixes du dossier textes/ (1, 2, 4, 8 et 16 Mio des 8 fichiers).
+Pour chaque préfixe, il mesure :
   - le temps de compression et le temps de décompression (en ms) ;
   - la mémoire maximale utilisée par la compression et par la décompression (en Mo) ;
-  - le nombre moyen de nœuds du trie visités par octet pendant la recherche des phrases.
-Chaque compression et chaque décompression est lancée dans un processus Python séparé,
-pour que la mémoire mesurée soit celle de cette seule opération.
-Résultats dans resultats/q16_perf.csv.
+  - le nombre moyen de nœuds du trie visités par octet pendant la recherche des phrases
+    (compté avec compresser_avec_mesures de mesures_lzmw.py).
+
+Chaque compression et chaque décompression est lancée dans un nouveau programme Python,
+pour que la mémoire mesurée soit seulement celle de cette opération.
+
+Résultat : le fichier resultats/q16_perf.csv, avec une ligne par préfixe :
+  fichier ; n ; t_comp_ms ; t_decomp_ms ; mem_comp_mo ; mem_decomp_mo ; visites_par_octet
 """
 import json
 import os
@@ -19,8 +22,8 @@ import tempfile
 import time
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(ICI, ".."))      # pour trouver lzmw.py, dans code/
-from lzmw import compresser, decompresser          # noqa: E402
+sys.path.insert(0, os.path.join(ICI, ".."))      
+from lzmw import compresser, decompresser     
 
 DOSSIER_TEXTES = os.path.join(ICI, "textes")
 DOSSIER_RESULTATS = os.path.join(ICI, "resultats")

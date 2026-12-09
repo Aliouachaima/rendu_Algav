@@ -53,8 +53,7 @@ def axe_des_tailles(ax):
 
 def enregistrer(fig, nom):
     os.makedirs(DOSSIER_FIGURES, exist_ok=True)
-    for extension in ("png", "pdf"):
-        fig.savefig(os.path.join(DOSSIER_FIGURES, f"{nom}.{extension}"), bbox_inches="tight", dpi=160)
+    fig.savefig(os.path.join(DOSSIER_FIGURES, f"{nom}.png"), bbox_inches="tight", dpi=160)
     plt.close(fig)
     print("figure écrite :", nom)
 
@@ -148,7 +147,102 @@ def courbes_q15():
     axes[0][0].legend(frameon=False, fontsize=8)
     enregistrer(fig, "q15_taux_b")
 
+def courbes_q15_gel():
+    donnees = lire("q15_corpus.csv")
+    if donnees is None:
+        return
+    n_max = 0
+    for lignes in donnees.values():
+        for l in lignes:
+            if int(l["n"]) > n_max:
+                n_max = int(l["n"])
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    for fichier, lignes in donnees.items():
+        xs = []
+        ys = []
+        for l in lignes:
+            if int(l["n"]) == n_max and int(l["pos_gel"]) >= 0:
+                xs.append(int(l["b"]))
+                ys.append(int(l["pos_gel"]))
+        couleur, marqueur = STYLE.get(fichier, ("#555555", "o"))
+        ax.plot(xs, ys, color=couleur, marker=marqueur, markersize=4, linewidth=1.6, label=fichier)
+    ax.axhline(n_max, color="black", linestyle="--", linewidth=1.2,
+               label=f"fin du préfixe ({nom_taille(n_max)})")
+    ax.set_yscale("log")
+    ax.set_xticks(sorted({int(l["b"]) for lignes in donnees.values() for l in lignes}))
+    ax.set_xlabel("b (taille max dico = 2^b)")
+    ax.set_ylabel("position de gel (octets)")
+    ax.set_title(f"Position où le dictionnaire devient plein (préfixe {nom_taille(n_max)})")
+    ax.grid(True, color="#e4e3df", linewidth=0.6)
+    ax.legend(frameon=False, fontsize=8)
+    enregistrer(fig, "q15_gel")
+
+# Question 16 : axe du bas pour les préfixes de 1, 2, 4, 8, 16 Mio
+def axe_des_mio(ax):
+    tailles = [2 ** e for e in range(20, 25)]          # 1 Mio, 2 Mio, 4 Mio, 8 Mio, 16 Mio
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(tailles)
+    ax.set_xticklabels([nom_taille(n) for n in tailles])
+    ax.set_xlabel("taille n du préfixe (échelle logarithmique)")
+    ax.grid(True, color="#e4e3df", linewidth=0.6)
+
+
+# Question 16 : une courbe par fichier, avec la colonne `colonne` du CSV, divisée par `diviseur`
+def courbe_par_fichier(ax, donnees, colonne, diviseur):
+    for fichier, lignes in donnees.items():
+        xs = []
+        ys = []
+        for l in lignes:
+            xs.append(int(l["n"]))
+            ys.append(float(l[colonne]) / diviseur)
+        couleur, marqueur = STYLE.get(fichier, ("#555555", "o"))
+        ax.plot(xs, ys, color=couleur, marker=marqueur, markersize=4, linewidth=1.6, label=fichier)
+
+
+def courbes_q16():
+    donnees = lire("q16_perf.csv")
+    if donnees is None:
+        return
+
+    # Figure 1 : temps de compression et de décompression (en secondes)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    courbe_par_fichier(axes[0], donnees, "t_comp_ms", 1000)
+    axes[0].set_title("Compression")
+    courbe_par_fichier(axes[1], donnees, "t_decomp_ms", 1000)
+    axes[1].set_title("Décompression")
+    for ax in axes:
+        axe_des_mio(ax)
+        ax.set_yscale("log")
+        ax.set_ylabel("temps (secondes, échelle logarithmique)")
+    axes[0].legend(frameon=False, fontsize=8)
+    enregistrer(fig, "q16_temps")
+
+    # Figure 2 : mémoire maximale utilisée par la compression et la décompression (en Mo)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
+    courbe_par_fichier(axes[0], donnees, "mem_comp_mo", 1)
+    axes[0].set_title("Compression")
+    courbe_par_fichier(axes[1], donnees, "mem_decomp_mo", 1)
+    axes[1].set_title("Décompression")
+    for ax in axes:
+        axe_des_mio(ax)
+        ax.set_yscale("log")
+    axes[0].set_ylabel("mémoire maximale (Mo, échelle logarithmique)")
+    axes[0].legend(frameon=False, fontsize=8)
+    enregistrer(fig, "q16_memoire")
+
+    # Figure 3 : nombre moyen de nœuds du trie visités par octet
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    courbe_par_fichier(ax, donnees, "visites_par_octet", 1)
+    ax.axhline(1, color="black", linestyle="--", linewidth=1.2, label="1 nœud par octet")
+    axe_des_mio(ax)
+    ax.set_ylabel("nœuds visités par octet")
+    ax.set_title("Recherche des phrases dans le trie (b = 24)")
+    ax.legend(frameon=False, fontsize=8)
+    enregistrer(fig, "q16_visites")
+
 if __name__ == "__main__":
     courbes_q13()
     courbes_q14()
     courbes_q15()
+    courbes_q15_gel()
+    courbes_q16()
