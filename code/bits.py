@@ -1,8 +1,6 @@
 
 TAILLE_TAMPON = 1 << 16          # 64 Ko : taille des blocs lus / ecrits sur le disque
 
-
-
 # Question 5 : affichage d'un fichier binaire sous forme de chaine de bits
 def lecture(fichier_bin):
     
